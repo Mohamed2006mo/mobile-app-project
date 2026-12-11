@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+
 import '../models/quest.dart';
+import '../theme/app_theme.dart';
 import '../widgets/glass_card.dart';
 
 class QuestsScreen extends StatefulWidget {
@@ -33,14 +35,14 @@ class _QuestsScreenState extends State<QuestsScreen> {
     return widget.quests;
   }
 
-  Color _difficultyColor(QuestDifficulty diff) {
+  Color _difficultyColor(QuestDifficulty diff, RoboThemeColors colors) {
     switch (diff) {
       case QuestDifficulty.easy:
         return const Color(0xFF10B981);
       case QuestDifficulty.medium:
-        return const Color(0xFFF59E0B);
+        return colors.accentSecondary;
       case QuestDifficulty.hard:
-        return const Color(0xFFF472B6);
+        return colors.accentTertiary;
     }
   }
 
@@ -53,11 +55,12 @@ class _QuestsScreenState extends State<QuestsScreen> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: const Color(0xFF111827),
+      backgroundColor: context.roboColors.cardBg,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       builder: (sheetContext) {
+        final colors = sheetContext.roboColors;
         return StatefulBuilder(
           builder: (context, setSheetState) {
             return SingleChildScrollView(
@@ -72,35 +75,57 @@ class _QuestsScreenState extends State<QuestsScreen> {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       'New Quest',
-                      style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                        color: colors.textPrimary,
+                      ),
                     ),
                     const SizedBox(height: 12),
                     TextField(
                       controller: titleController,
                       autofocus: true,
-                      decoration: const InputDecoration(
+                      style: TextStyle(color: colors.textPrimary),
+                      decoration: InputDecoration(
                         labelText: 'Quest title',
                         hintText: 'e.g. Review Flutter widgets',
-                        border: OutlineInputBorder(),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
                       ),
                     ),
                     const SizedBox(height: 16),
-                    const Text('Category', style: TextStyle(color: Colors.white70)),
+                    Text(
+                      'Category',
+                      style: TextStyle(
+                        color: colors.textSecondary,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                     const SizedBox(height: 6),
                     Wrap(
                       spacing: 8,
                       children: QuestCategory.values.map((cat) {
                         return ChoiceChip(
-                          label: Text(cat.name[0].toUpperCase() + cat.name.substring(1)),
+                          label: Text(
+                            cat.name[0].toUpperCase() + cat.name.substring(1),
+                          ),
                           selected: selectedCategory == cat,
-                          onSelected: (_) => setSheetState(() => selectedCategory = cat),
+                          onSelected: (_) =>
+                              setSheetState(() => selectedCategory = cat),
                         );
                       }).toList(),
                     ),
                     const SizedBox(height: 12),
-                    const Text('Difficulty', style: TextStyle(color: Colors.white70)),
+                    Text(
+                      'Difficulty',
+                      style: TextStyle(
+                        color: colors.textSecondary,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                     const SizedBox(height: 6),
                     Wrap(
                       spacing: 8,
@@ -108,23 +133,29 @@ class _QuestsScreenState extends State<QuestsScreen> {
                         final xp = diff == QuestDifficulty.easy
                             ? 10
                             : diff == QuestDifficulty.medium
-                                ? 25
-                                : 50;
+                            ? 25
+                            : 50;
                         final label = diff == QuestDifficulty.medium
                             ? 'Med +$xp'
                             : '${diff.name[0].toUpperCase()}${diff.name.substring(1)} +$xp';
                         return ChoiceChip(
                           label: Text(label),
                           selected: selectedDifficulty == diff,
-                          onSelected: (_) => setSheetState(() => selectedDifficulty = diff),
+                          onSelected: (_) =>
+                              setSheetState(() => selectedDifficulty = diff),
                         );
                       }).toList(),
                     ),
                     SwitchListTile(
                       contentPadding: EdgeInsets.zero,
-                      title: const Text('Mark as Important'),
+                      activeThumbColor: colors.accentPrimary,
+                      title: Text(
+                        'Mark as Important',
+                        style: TextStyle(color: colors.textPrimary),
+                      ),
                       value: isImportant,
-                      onChanged: (val) => setSheetState(() => isImportant = val),
+                      onChanged: (val) =>
+                          setSheetState(() => isImportant = val),
                     ),
                     const SizedBox(height: 8),
                     SizedBox(
@@ -136,7 +167,8 @@ class _QuestsScreenState extends State<QuestsScreen> {
 
                           widget.onAddQuest(
                             Quest(
-                              id: DateTime.now().millisecondsSinceEpoch.toString(),
+                              id: DateTime.now().millisecondsSinceEpoch
+                                  .toString(),
                               title: text,
                               category: selectedCategory,
                               difficulty: selectedDifficulty,
@@ -160,6 +192,7 @@ class _QuestsScreenState extends State<QuestsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.roboColors;
     final visibleQuests = _filteredQuests;
 
     return Scaffold(
@@ -192,10 +225,10 @@ class _QuestsScreenState extends State<QuestsScreen> {
           ),
           Expanded(
             child: visibleQuests.isEmpty
-                ? const Center(
+                ? Center(
                     child: Text(
                       'No quests here yet. Tap + to add one!',
-                      style: TextStyle(color: Colors.white60),
+                      style: TextStyle(color: colors.textSecondary),
                     ),
                   )
                 : ListView.builder(
@@ -203,26 +236,34 @@ class _QuestsScreenState extends State<QuestsScreen> {
                     itemCount: visibleQuests.length,
                     itemBuilder: (context, index) {
                       final quest = visibleQuests[index];
-                      final diffColor = _difficultyColor(quest.difficulty);
+                      final diffColor = _difficultyColor(
+                        quest.difficulty,
+                        colors,
+                      );
 
                       return Padding(
                         padding: const EdgeInsets.only(bottom: 10),
                         child: GlassCard(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 6,
+                          ),
                           glowColor: quest.isImportant && !quest.isCompleted
-                              ? Colors.amber
+                              ? colors.accentSecondary
                               : null,
                           child: ListTile(
                             leading: Checkbox(
                               value: quest.isCompleted,
-                              activeColor: const Color(0xFF00E5FF),
+                              activeColor: colors.accentPrimary,
                               onChanged: (_) => widget.onToggleQuest(quest.id),
                             ),
                             title: Text(
                               quest.title,
                               style: TextStyle(
                                 fontWeight: FontWeight.w600,
-                                color: quest.isCompleted ? Colors.white38 : Colors.white,
+                                color: quest.isCompleted
+                                    ? colors.textSecondary
+                                    : colors.textPrimary,
                                 decoration: quest.isCompleted
                                     ? TextDecoration.lineThrough
                                     : null,
@@ -235,18 +276,29 @@ class _QuestsScreenState extends State<QuestsScreen> {
                                 runSpacing: 4,
                                 crossAxisAlignment: WrapCrossAlignment.center,
                                 children: [
-                                  _Badge(label: quest.categoryLabel, color: const Color(0xFF00E5FF)),
                                   _Badge(
-                                    label: '${quest.difficultyLabel} +${quest.xpReward} XP',
+                                    label: quest.categoryLabel,
+                                    color: colors.accentPrimary,
+                                  ),
+                                  _Badge(
+                                    label:
+                                        '${quest.difficultyLabel} +${quest.xpReward} XP',
                                     color: diffColor,
                                   ),
                                   if (quest.isImportant)
-                                    const Icon(Icons.star, color: Colors.amber, size: 16),
+                                    Icon(
+                                      Icons.star,
+                                      color: colors.accentSecondary,
+                                      size: 16,
+                                    ),
                                 ],
                               ),
                             ),
                             trailing: IconButton(
-                              icon: const Icon(Icons.delete_outline, color: Colors.white54),
+                              icon: Icon(
+                                Icons.delete_outline,
+                                color: colors.textSecondary,
+                              ),
                               onPressed: () => widget.onDeleteQuest(quest.id),
                             ),
                           ),
@@ -259,8 +311,8 @@ class _QuestsScreenState extends State<QuestsScreen> {
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: _openAddQuestSheet,
-        backgroundColor: const Color(0xFF00E5FF),
-        foregroundColor: const Color(0xFF080C18),
+        backgroundColor: colors.accentPrimary,
+        foregroundColor: Colors.white,
         child: const Icon(Icons.add),
       ),
     );
@@ -278,13 +330,17 @@ class _Badge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.15),
+        color: color.withValues(alpha: 0.14),
         borderRadius: BorderRadius.circular(8),
         border: Border.all(color: color.withValues(alpha: 0.45)),
       ),
       child: Text(
         label,
-        style: TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.w600),
+        style: TextStyle(
+          color: color,
+          fontSize: 11,
+          fontWeight: FontWeight.w600,
+        ),
       ),
     );
   }

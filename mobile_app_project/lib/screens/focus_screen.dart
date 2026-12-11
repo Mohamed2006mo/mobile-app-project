@@ -1,5 +1,8 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
+
+import '../theme/app_theme.dart';
 import '../widgets/glass_card.dart';
 
 class FocusScreen extends StatefulWidget {
@@ -92,6 +95,7 @@ class _FocusScreenState extends State<FocusScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.roboColors;
     final progress = _selectedSeconds == 0
         ? 0.0
         : _remainingSeconds / _selectedSeconds;
@@ -101,19 +105,23 @@ class _FocusScreenState extends State<FocusScreen> {
       child: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         child: GlassCard(
-          glowColor: _isRunning ? const Color(0xFF00E5FF) : const Color(0xFF8B5CF6),
+          isHero: true,
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 22),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text(
+              Text(
                 'Study Focus Session',
-                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                  color: colors.heroTextPrimary,
+                ),
               ),
               const SizedBox(height: 4),
-              const Text(
+              Text(
                 'Finish a session to earn +30 XP',
-                style: TextStyle(color: Colors.white60, fontSize: 13),
+                style: TextStyle(color: colors.heroTextSecondary, fontSize: 13),
               ),
               const SizedBox(height: 16),
 
@@ -126,22 +134,28 @@ class _FocusScreenState extends State<FocusScreen> {
                   ChoiceChip(
                     label: const Text('15m Sprint'),
                     selected: _selectedSeconds == 15 * 60,
-                    onSelected: (_) => _setDuration(15 * 60),
+                    onSelected: _isRunning
+                        ? null
+                        : (_) => _setDuration(15 * 60),
                   ),
                   ChoiceChip(
                     label: const Text('25m Classic'),
                     selected: _selectedSeconds == 25 * 60,
-                    onSelected: (_) => _setDuration(25 * 60),
+                    onSelected: _isRunning
+                        ? null
+                        : (_) => _setDuration(25 * 60),
                   ),
                   ChoiceChip(
                     label: const Text('45m Deep'),
                     selected: _selectedSeconds == 45 * 60,
-                    onSelected: (_) => _setDuration(45 * 60),
+                    onSelected: _isRunning
+                        ? null
+                        : (_) => _setDuration(45 * 60),
                   ),
                   ChoiceChip(
                     label: const Text('10s Demo'),
                     selected: _selectedSeconds == 10,
-                    onSelected: (_) => _setDuration(10),
+                    onSelected: _isRunning ? null : (_) => _setDuration(10),
                   ),
                 ],
               ),
@@ -149,14 +163,24 @@ class _FocusScreenState extends State<FocusScreen> {
               Text(
                 _presetNote,
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: Color(0xFF00E5FF), fontSize: 12),
+                style: TextStyle(
+                  color: colors.accentPrimary,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
               const SizedBox(height: 10),
 
               // Custom Time Slider (1 - 60 minutes)
               Row(
                 children: [
-                  const Text('1m', style: TextStyle(color: Colors.white54, fontSize: 12)),
+                  Text(
+                    '1m',
+                    style: TextStyle(
+                      color: colors.heroTextSecondary,
+                      fontSize: 12,
+                    ),
+                  ),
                   Expanded(
                     child: Slider(
                       value: sliderMinutes,
@@ -164,13 +188,20 @@ class _FocusScreenState extends State<FocusScreen> {
                       max: 60,
                       divisions: 59,
                       label: '${sliderMinutes.round()} min',
-                      activeColor: const Color(0xFF00E5FF),
+                      activeColor: colors.accentPrimary,
+                      inactiveColor: Colors.white.withValues(alpha: 0.15),
                       onChanged: _isRunning
                           ? null
                           : (val) => _setDuration(val.round() * 60),
                     ),
                   ),
-                  const Text('60m', style: TextStyle(color: Colors.white54, fontSize: 12)),
+                  Text(
+                    '60m',
+                    style: TextStyle(
+                      color: colors.heroTextSecondary,
+                      fontSize: 12,
+                    ),
+                  ),
                 ],
               ),
               const SizedBox(height: 12),
@@ -188,20 +219,21 @@ class _FocusScreenState extends State<FocusScreen> {
                       child: CircularProgressIndicator(
                         value: progress,
                         strokeWidth: 10,
-                        backgroundColor: Colors.white.withValues(alpha: 0.1),
+                        backgroundColor: Colors.white.withValues(alpha: 0.12),
                         valueColor: AlwaysStoppedAnimation<Color>(
                           _isRunning
-                              ? const Color(0xFF00E5FF)
-                              : const Color(0xFF8B5CF6),
+                              ? colors.accentPrimary
+                              : colors.accentSecondary,
                         ),
                       ),
                     ),
                     Text(
                       _formatTime(_remainingSeconds),
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 38,
                         fontWeight: FontWeight.bold,
                         letterSpacing: 1.5,
+                        color: colors.heroTextPrimary,
                       ),
                     ),
                   ],
@@ -219,6 +251,15 @@ class _FocusScreenState extends State<FocusScreen> {
                   ),
                   const SizedBox(width: 12),
                   OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: colors.heroTextPrimary,
+                      side: BorderSide(
+                        color: Colors.white.withValues(alpha: 0.25),
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                    ),
                     onPressed: _reset,
                     icon: const Icon(Icons.refresh),
                     label: const Text('Reset'),

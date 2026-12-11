@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+
 import '../models/quest.dart';
+import '../theme/app_theme.dart';
 import '../widgets/glass_card.dart';
 import '../widgets/robot_avatar.dart';
 
@@ -19,33 +21,35 @@ class HomeScreen extends StatelessWidget {
     required this.quests,
   });
 
-  Color get _stageColor {
-    if (level >= 6) return const Color(0xFFF472B6);
-    if (level >= 3) return const Color(0xFF8B5CF6);
-    return const Color(0xFF00E5FF);
+  Color _stageColor(RoboThemeColors colors) {
+    if (level >= 6) return colors.accentTertiary;
+    if (level >= 3) return colors.accentSecondary;
+    return colors.accentPrimary;
   }
 
   String get _moodMessage {
     final activeCount = quests.where((q) => !q.isCompleted).length;
     if (activeCount == 0 && quests.isNotEmpty) {
-      return 'All quests cleared! Your robot is proud.';
+      return 'All quests cleared! Your grove is thriving.';
     }
-    if (level >= 6) return 'Super Mecha online! Ready for any challenge.';
-    if (level >= 3) return 'Mini Bot powered up! Keep the streak going.';
-    return 'Complete quests or focus sessions to evolve!';
+    if (level >= 6) return 'Sacred Elder awakened! Ready for any challenge.';
+    if (level >= 3) return 'Forest Bonsai flourishing! Keep the streak going.';
+    return 'Complete quests or focus sessions to grow your tree!';
   }
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.roboColors;
+    final stageColor = _stageColor(colors);
     final activeQuests = quests.where((q) => !q.isCompleted).toList();
     final doneCount = quests.where((q) => q.isCompleted).length;
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
       children: [
-        // Hero Robot Companion Card
+        // Hero Forest Spirit Tree Card
         GlassCard(
-          glowColor: _stageColor,
+          isHero: true,
           padding: const EdgeInsets.all(22),
           child: Column(
             children: [
@@ -53,16 +57,21 @@ class HomeScreen extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 6,
+                    ),
                     decoration: BoxDecoration(
-                      color: _stageColor.withValues(alpha: 0.16),
+                      color: stageColor.withValues(alpha: 0.2),
                       borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: _stageColor.withValues(alpha: 0.5)),
+                      border: Border.all(
+                        color: stageColor.withValues(alpha: 0.6),
+                      ),
                     ),
                     child: Text(
                       'LEVEL $level',
                       style: TextStyle(
-                        color: _stageColor,
+                        color: stageColor,
                         fontWeight: FontWeight.bold,
                         fontSize: 12,
                         letterSpacing: 1.1,
@@ -71,46 +80,50 @@ class HomeScreen extends StatelessWidget {
                   ),
                   Text(
                     '$totalXp Total XP',
-                    style: const TextStyle(color: Colors.white70, fontSize: 13),
+                    style: TextStyle(
+                      color: colors.heroTextSecondary,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
                 ],
               ),
               const SizedBox(height: 12),
 
-              // Floating Animated Robot
+              // Animated Evolving Spirit Tree
               RobotAvatar(level: level, size: 140),
               const SizedBox(height: 8),
 
               Text(
                 robotStage,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 24,
                   fontWeight: FontWeight.bold,
-                  color: Colors.white,
+                  color: colors.heroTextPrimary,
                 ),
               ),
               const SizedBox(height: 4),
               Text(
                 _moodMessage,
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: Colors.white60, fontSize: 13),
+                style: TextStyle(color: colors.heroTextSecondary, fontSize: 13),
               ),
               const SizedBox(height: 18),
 
-              // Glowing XP Bar
+              // XP Progress Bar
               ClipRRect(
                 borderRadius: BorderRadius.circular(10),
                 child: SizedBox(
                   height: 10,
                   child: Stack(
                     children: [
-                      Container(color: Colors.white.withValues(alpha: 0.1)),
+                      Container(color: Colors.white.withValues(alpha: 0.12)),
                       FractionallySizedBox(
                         widthFactor: (xpInLevel / 100).clamp(0.03, 1.0),
                         child: Container(
                           decoration: BoxDecoration(
                             gradient: LinearGradient(
-                              colors: [_stageColor, const Color(0xFF8B5CF6)],
+                              colors: [stageColor, colors.accentSecondary],
                             ),
                           ),
                         ),
@@ -125,11 +138,18 @@ class HomeScreen extends StatelessWidget {
                 children: [
                   Text(
                     '$xpInLevel / 100 XP',
-                    style: TextStyle(color: _stageColor, fontWeight: FontWeight.w600, fontSize: 12),
+                    style: TextStyle(
+                      color: stageColor,
+                      fontWeight: FontWeight.w600,
+                      fontSize: 12,
+                    ),
                   ),
-                  const Text(
+                  Text(
                     'Next Level',
-                    style: TextStyle(color: Colors.white54, fontSize: 12),
+                    style: TextStyle(
+                      color: colors.heroTextSecondary,
+                      fontSize: 12,
+                    ),
                   ),
                 ],
               ),
@@ -143,16 +163,23 @@ class HomeScreen extends StatelessWidget {
           children: [
             Expanded(
               child: GlassCard(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 14,
+                ),
                 child: Row(
                   children: [
                     Container(
                       padding: const EdgeInsets.all(9),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF00E5FF).withValues(alpha: 0.15),
+                        color: colors.accentPrimary.withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: const Icon(Icons.bolt, color: Color(0xFF00E5FF), size: 22),
+                      child: Icon(
+                        Icons.bolt,
+                        color: colors.accentPrimary,
+                        size: 22,
+                      ),
                     ),
                     const SizedBox(width: 10),
                     Expanded(
@@ -161,12 +188,19 @@ class HomeScreen extends StatelessWidget {
                         children: [
                           Text(
                             '${activeQuests.length}',
-                            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                            style: TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.bold,
+                              color: colors.textPrimary,
+                            ),
                           ),
-                          const Text(
+                          Text(
                             'Quests Left',
                             overflow: TextOverflow.ellipsis,
-                            style: TextStyle(color: Colors.white60, fontSize: 12),
+                            style: TextStyle(
+                              color: colors.textSecondary,
+                              fontSize: 12,
+                            ),
                           ),
                         ],
                       ),
@@ -178,7 +212,10 @@ class HomeScreen extends StatelessWidget {
             const SizedBox(width: 12),
             Expanded(
               child: GlassCard(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 14,
+                ),
                 child: Row(
                   children: [
                     Container(
@@ -187,7 +224,11 @@ class HomeScreen extends StatelessWidget {
                         color: const Color(0xFF10B981).withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: const Icon(Icons.check_circle_outline, color: Color(0xFF10B981), size: 22),
+                      child: const Icon(
+                        Icons.check_circle_outline,
+                        color: Color(0xFF10B981),
+                        size: 22,
+                      ),
                     ),
                     const SizedBox(width: 10),
                     Expanded(
@@ -196,12 +237,19 @@ class HomeScreen extends StatelessWidget {
                         children: [
                           Text(
                             '$doneCount',
-                            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                            style: TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.bold,
+                              color: colors.textPrimary,
+                            ),
                           ),
-                          const Text(
+                          Text(
                             'Completed',
                             overflow: TextOverflow.ellipsis,
-                            style: TextStyle(color: Colors.white60, fontSize: 12),
+                            style: TextStyle(
+                              color: colors.textSecondary,
+                              fontSize: 12,
+                            ),
                           ),
                         ],
                       ),
@@ -215,42 +263,58 @@ class HomeScreen extends StatelessWidget {
         const SizedBox(height: 18),
 
         // Up Next Preview
-        const Text(
+        Text(
           'Up Next',
-          style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white),
+          style: TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.bold,
+            color: colors.textPrimary,
+          ),
         ),
         const SizedBox(height: 8),
         if (activeQuests.isEmpty)
-          const GlassCard(
+          GlassCard(
             child: Text(
               'No active quests! Open the Quests tab to add one.',
-              style: TextStyle(color: Colors.white60),
+              style: TextStyle(color: colors.textSecondary),
             ),
           )
         else
-          ...activeQuests.take(2).map(
+          ...activeQuests
+              .take(2)
+              .map(
                 (q) => Padding(
                   padding: const EdgeInsets.only(bottom: 8),
                   child: GlassCard(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 12,
+                    ),
                     child: Row(
                       children: [
                         Icon(
-                          q.isImportant ? Icons.star : Icons.radio_button_unchecked,
-                          color: q.isImportant ? Colors.amber : Colors.white54,
+                          q.isImportant
+                              ? Icons.star
+                              : Icons.radio_button_unchecked,
+                          color: q.isImportant
+                              ? colors.accentSecondary
+                              : colors.textSecondary,
                           size: 20,
                         ),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Text(
                             q.title,
-                            style: const TextStyle(fontWeight: FontWeight.w500),
+                            style: TextStyle(
+                              fontWeight: FontWeight.w500,
+                              color: colors.textPrimary,
+                            ),
                           ),
                         ),
                         Text(
                           '+${q.xpReward} XP',
-                          style: const TextStyle(
-                            color: Color(0xFF00E5FF),
+                          style: TextStyle(
+                            color: colors.accentPrimary,
                             fontWeight: FontWeight.bold,
                             fontSize: 12,
                           ),

@@ -1,55 +1,61 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 
-/// Frosted glass card with a subtle glowing border.
+import '../theme/app_theme.dart';
+
 class GlassCard extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry padding;
   final Color? glowColor;
   final double borderRadius;
+  final bool isHero;
 
   const GlassCard({
     super.key,
     required this.child,
     this.padding = const EdgeInsets.all(16),
     this.glowColor,
-    this.borderRadius = 20,
+    this.borderRadius = 24,
+    this.isHero = false,
   });
 
   @override
   Widget build(BuildContext context) {
-    final borderColor = glowColor != null
-        ? glowColor!.withValues(alpha: 0.45)
-        : Colors.white.withValues(alpha: 0.12);
+    final colors = context.roboColors;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    return Container(
+    final bgColor = isHero ? colors.heroCardBg : colors.cardBg;
+    final borderColor = isHero
+        ? colors.accentPrimary.withValues(alpha: 0.35)
+        : (glowColor != null
+              ? glowColor!.withValues(alpha: 0.45)
+              : colors.cardBorder);
+
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 250),
+      padding: padding,
       decoration: BoxDecoration(
+        color: bgColor,
         borderRadius: BorderRadius.circular(borderRadius),
-        boxShadow: glowColor != null
-            ? [
-                BoxShadow(
-                  color: glowColor!.withValues(alpha: 0.18),
-                  blurRadius: 24,
-                  spreadRadius: 1,
-                ),
-              ]
+        border: Border.all(color: borderColor, width: 1.2),
+        gradient: isHero
+            ? RadialGradient(
+                center: const Alignment(0.0, -0.35),
+                radius: 1.15,
+                colors: [
+                  colors.accentPrimary.withValues(alpha: 0.32),
+                  colors.heroCardBg,
+                ],
+              )
             : null,
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(borderRadius),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-          child: Container(
-            padding: padding,
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.06),
-              borderRadius: BorderRadius.circular(borderRadius),
-              border: Border.all(color: borderColor, width: 1.2),
-            ),
-            child: child,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: isDark ? 0.28 : 0.05),
+            blurRadius: isHero ? 24 : 14,
+            offset: const Offset(0, 6),
           ),
-        ),
+        ],
       ),
+      child: child,
     );
   }
 }

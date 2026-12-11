@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../theme/app_theme.dart';
 import '../widgets/glass_card.dart';
 import '../widgets/robot_avatar.dart';
 
@@ -18,6 +20,8 @@ class ProfileScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.roboColors;
+
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
       children: [
@@ -26,19 +30,22 @@ class ProfileScreen extends StatelessWidget {
           children: [
             Expanded(
               child: GlassCard(
-                glowColor: const Color(0xFF00E5FF),
+                glowColor: colors.accentPrimary,
                 child: Column(
                   children: [
                     Text(
                       '$totalXp',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 28,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF00E5FF),
+                        color: colors.accentPrimary,
                       ),
                     ),
                     const SizedBox(height: 4),
-                    const Text('Total XP', style: TextStyle(color: Colors.white60)),
+                    Text(
+                      'Total XP',
+                      style: TextStyle(color: colors.textSecondary),
+                    ),
                   ],
                 ),
               ),
@@ -46,19 +53,22 @@ class ProfileScreen extends StatelessWidget {
             const SizedBox(width: 12),
             Expanded(
               child: GlassCard(
-                glowColor: const Color(0xFF8B5CF6),
+                glowColor: colors.accentSecondary,
                 child: Column(
                   children: [
                     Text(
                       '$completedCount',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 28,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF8B5CF6),
+                        color: colors.accentSecondary,
                       ),
                     ),
                     const SizedBox(height: 4),
-                    const Text('Quests Done', style: TextStyle(color: Colors.white60)),
+                    Text(
+                      'Quests Done',
+                      style: TextStyle(color: colors.textSecondary),
+                    ),
                   ],
                 ),
               ),
@@ -67,38 +77,50 @@ class ProfileScreen extends StatelessWidget {
         ),
         const SizedBox(height: 22),
 
-        const Text(
-          'Robot Evolution Lab',
-          style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
+        Text(
+          'Grove Evolution Lab',
+          style: TextStyle(
+            fontSize: 17,
+            fontWeight: FontWeight.bold,
+            color: colors.textPrimary,
+          ),
         ),
         const SizedBox(height: 10),
 
         _EvolutionTile(
           stageLevel: 1,
-          stageName: 'Stage 1: Core Chip',
+          stageName: 'Stage 1: Moss Sprout',
           requirement: 'Unlocked at Level 1',
           isUnlocked: level >= 1,
-          accentColor: const Color(0xFF00E5FF),
+          accentColor: colors.accentPrimary,
         ),
         const SizedBox(height: 10),
         _EvolutionTile(
           stageLevel: 3,
-          stageName: 'Stage 2: Mini Bot',
+          stageName: 'Stage 2: Forest Bonsai',
           requirement: 'Unlock at Level 3',
           isUnlocked: level >= 3,
-          accentColor: const Color(0xFF8B5CF6),
+          accentColor: colors.accentSecondary,
         ),
         const SizedBox(height: 10),
         _EvolutionTile(
           stageLevel: 6,
-          stageName: 'Stage 3: Super Mecha',
+          stageName: 'Stage 3: Sacred Elder',
           requirement: 'Unlock at Level 6',
           isUnlocked: level >= 6,
-          accentColor: const Color(0xFFF472B6),
+          accentColor: colors.accentTertiary,
         ),
         const SizedBox(height: 24),
 
         OutlinedButton.icon(
+          style: OutlinedButton.styleFrom(
+            foregroundColor: colors.textPrimary,
+            side: BorderSide(color: colors.cardBorder, width: 1.2),
+            padding: const EdgeInsets.symmetric(vertical: 14),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
+          ),
           onPressed: onResetProgress,
           icon: const Icon(Icons.restart_alt),
           label: const Text('Reset Progress'),
@@ -125,6 +147,8 @@ class _EvolutionTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.roboColors;
+
     return GlassCard(
       glowColor: isUnlocked ? accentColor : null,
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
@@ -145,20 +169,22 @@ class _EvolutionTile extends StatelessWidget {
                   stageName,
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
-                    color: isUnlocked ? Colors.white : Colors.white54,
+                    color: isUnlocked
+                        ? colors.textPrimary
+                        : colors.textSecondary,
                   ),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   requirement,
-                  style: const TextStyle(color: Colors.white60, fontSize: 12),
+                  style: TextStyle(color: colors.textSecondary, fontSize: 12),
                 ),
               ],
             ),
           ),
           Icon(
             isUnlocked ? Icons.check_circle : Icons.lock_outline,
-            color: isUnlocked ? const Color(0xFF10B981) : Colors.white38,
+            color: isUnlocked ? const Color(0xFF10B981) : colors.textSecondary,
           ),
         ],
       ),
